@@ -1,0 +1,31 @@
+[package]
+name = "quark-core"
+version = "1.4.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+cookie = "0.18.3"
+dirs = "6"
+hex = "0.4"
+html-escape = "0.2"
+rand = "0.8"
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "stream", "socks", "system-proxy"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["time", "macros", "fs", "io-util", "sync"] }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

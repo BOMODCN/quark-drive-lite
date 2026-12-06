@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────────
+# 夸克网盘极简版 — Git 忽略规则
+# ─────────────────────────────────────────────────────────────
+# 纳入版本管理：源码、测试、验证脚本、文档与打包配置。
+# 不纳入：依赖、构建产物、临时工作目录、登录资料与运行日志。
+
+# ── 依赖 ──
+# 锚定到仓库根，避免误伤子目录中同名的路径。
+/node_modules
+/.pnpm-store/
+
+# ── 构建产物（可用打包命令重新生成）──
+/dist/
+/.build-staging/
+*.asar
+*.exe
+*.dll
+*.node
+*.pak
+*.dat
+*.bin
+*.7z
+*.zip
+
+# ── 临时工作目录 ──
+/.work/
+/tmp/
+/temp/
+
+# ── 运行时数据与登录资料（严禁入库）──
+session.bin
+session.key
+*.legacy-QCK1
+session.bin.tmp
+*.qkdownloading
+*.qkdownloading.cfg
+*.cookies
+cookies.json
+cookie*.txt
+
+# ── 受限研究材料 ──
+# 官方客户端的完整解包产物与二进制不进入本仓库；
+# 仅保留说明文件，见 reference/quark_official/MANIFEST.md。
+/reference/quark_asar/
+/reference/quark_official/*
+!/reference/quark_official/MANIFEST.md
+/_src/
+
+# ── 日志、覆盖率与本地配置 ──
+*.log
+logs/
+*-report.txt
+coverage/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+desktop.ini
+!.gitkeep
+
+# Rust / Tauri
+/target/
+/src-tauri/gen/
+transfer-tasks.json
+app.lock
+
+*.db
+*.db-shm
+*.db-wal
+
+# Proprietary core engine overlay (never commit to public AGPL repo)
+crates/quark-transfer/src/engine_private/
