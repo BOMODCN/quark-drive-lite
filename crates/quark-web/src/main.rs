@@ -253,13 +253,6 @@ async fn route(state: Arc<State>, request: Request<Incoming>) -> Reply {
     };
     let path = request.uri().path();
     let method = request.method();
-    if method == Method::GET && path == "/assets/qq-group-319472526.jpg" {
-        return response(
-            StatusCode::OK,
-            "image/jpeg",
-            bytes(&include_bytes!("../../../src/renderer/assets/qq-group-319472526.jpg")[..]),
-        );
-    }
     if method == Method::GET {
         let asset = match path {
             "/" | "/index.html" => return response(

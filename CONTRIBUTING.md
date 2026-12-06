@@ -47,4 +47,4 @@ npm run verify:native  # 原生 WebView 端到端冒烟验证（可选，需桌�
 - **GitHub Issues**：[报告问题或提交功能建议](https://github.com/BOMODCN/quark-drive-lite/issues)
 - **QQ 邮箱**：**`zhcool520@qq.com`**
 - **项目交流 QQ 群**：**`1125585497`**（自愿加入）
-- **项目特供 QQ 群**：**`319472526`**（瞎捣鼓笔记本和掌机，扫码加入：[群二维码](src/renderer/assets/qq-group-319472526.jpg)）
+- **项目特供 QQ 群**：**`319472526`**（瞎捣鼓笔记本和掌机，项目特供交流群，为群友提供支持）
