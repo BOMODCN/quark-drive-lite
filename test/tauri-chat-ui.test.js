@@ -652,7 +652,7 @@ test('XSS 红线：工具名/参数/摘要中的 HTML 只作为文本渲染，�
   // 工具标题按纯文本显示（原样保留尖括号），且没有真的插入 img 元素
   const toggle = app.find('.chat-tool-toggle');
   assert.ok(toggle.textContent.includes(evil), '工具标题应以文本形式保留原文');
-  assert.equal(app.findAll('img').length, 0, '不得产生 img 元素');
+  assert.equal(app.findAll('#view-chat img').length, 0, '对话视图不得产生 img 元素');
   assert.equal(app.findAll('.chat-msg img').length, 0);
   const args = app.find('.chat-tool-args');
   assert.ok(args.textContent.includes(evil));

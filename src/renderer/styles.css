@@ -710,6 +710,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   border-radius: 99px; font-size: 12px; font-weight: 600; font-family: var(--mono);
   background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(51, 109, 244, .28);
 }
+.qq-exclusive-card { padding: 18px; }
+.qq-exclusive-body { display: flex; align-items: center; gap: 20px; }
+.qq-qr {
+  width: 180px; height: auto; flex: none; border-radius: 12px;
+  border: 1px solid var(--border); background: #111;
+}
+.qq-exclusive-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
+.qq-exclusive-badge {
+  padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+  color: var(--warn); background: var(--warn-soft);
+}
+@media (max-width: 640px) {
+  .qq-exclusive-body { flex-direction: column; align-items: flex-start; }
+  .qq-qr { width: 160px; }
+}
 .announce-popup-body {
   font-size: 13.5px; line-height: 1.65; color: var(--text-2);
   white-space: pre-wrap; word-break: break-word;

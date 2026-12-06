@@ -157,6 +157,7 @@
 ## 💬 交流群与反馈
 
 - **夸克网盘项目交流群（QQ 群）**：**`1125585497`**（完全自愿加入，欢迎交流使用体验、讨论传输体验、建议新功能）
+- **项目特供 QQ 群**：**`319472526`**（瞎捣鼓笔记本和掌机，项目特供交流群，[扫码加入](src/renderer/assets/qq-group-319472526.jpg)）
 - **QQ 邮箱**：**`zhcool520@qq.com`**（适合附带截图或不便公开的信息）
 - **GitHub Issues**：[提交 Bug 或功能建议](https://github.com/BOMODCN/quark-drive-lite/issues)
 

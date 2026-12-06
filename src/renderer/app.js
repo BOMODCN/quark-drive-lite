@@ -8675,6 +8675,10 @@ function fmtInt(n) {
     if (fbCopyQq) fbCopyQq.addEventListener('click', function () {
       copyText('1125585497', 'QQ 群号（1125585497）');
     });
+    var fbCopySpecialQq = $('fb-copy-special-qq');
+    if (fbCopySpecialQq) fbCopySpecialQq.addEventListener('click', function () {
+      copyText('319472526', '特供 QQ 群号（319472526）');
+    });
     if (el.setAiBeta) {
       el.setAiBeta.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('.seg') : null;

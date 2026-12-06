@@ -1072,6 +1072,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     const feedbackText = await evaluate('document.getElementById("view-feedback").textContent');
     assert.ok(feedbackText.includes('zhcool520@qq.com'), 'feedback view shows the QQ email');
     assert.ok(feedbackText.includes('1125585497'), 'feedback view shows the QQ group');
+    assert.ok(feedbackText.includes('319472526'), 'feedback view shows the exclusive QQ group');
     assert.ok(feedbackText.includes('GitHub'), 'feedback view links to GitHub Issues');
     await capture('feedback-view');
 

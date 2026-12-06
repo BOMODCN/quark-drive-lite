@@ -35,8 +35,8 @@
     document.querySelector('[data-view="feedback"]').click();
     const feedbackView = document.getElementById('view-feedback');
     check('feedback view', !!feedbackView && !feedbackView.hidden);
-    check('feedback channels are GitHub, QQ email and QQ group',
-      feedbackView.textContent.includes('zhcool520@qq.com') && feedbackView.textContent.includes('1125585497') && feedbackView.textContent.includes('GitHub'));
+    check('feedback channels are GitHub, QQ email and QQ groups',
+      feedbackView.textContent.includes('zhcool520@qq.com') && feedbackView.textContent.includes('1125585497') && feedbackView.textContent.includes('319472526') && feedbackView.textContent.includes('GitHub'));
     check('server feedback form removed', !document.getElementById('fb-message'));
     document.querySelector('[data-view="files"]').click();
     const appInfo = await window.qk.app.info();
