@@ -883,6 +883,51 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   border-bottom: 1px solid var(--border);
 }
 .setrow:last-child { border-bottom: 0; }
+/* 设置页「高级设置」折叠卡片：与其它设置卡片同级，整行标题可点击展开 */
+.set-group { padding: 0; transition: border-color .15s ease; }
+.set-group[open] { border-color: var(--border-strong); }
+.set-group-head {
+  display: flex; align-items: center; gap: 10px; padding: 15px 18px;
+  list-style: none; cursor: pointer; user-select: none; transition: background .15s ease;
+}
+.set-group-head::-webkit-details-marker { display: none; }
+.set-group-head:hover { background: var(--hover); }
+.set-group-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-group-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.set-group-hint { font-size: 12px; color: var(--text-3); }
+.set-group-state { flex: none; font-size: 12px; color: var(--primary); }
+.set-group:not([open]) .set-group-state-open,
+.set-group[open] .set-group-state-closed { display: none; }
+.set-group-chevron {
+  width: 14px; height: 14px; flex: none; color: var(--text-3);
+  transition: transform .18s var(--ease-out);
+}
+.set-group[open] .set-group-chevron { transform: rotate(90deg); }
+.set-group[open] > .setrow:first-of-type {
+  border-top: 1px solid var(--border);
+  animation: set-group-in .18s var(--ease-out);
+}
+@keyframes set-group-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* BOMODCN 二次开发增强区：与原作者设置分区展示 */
+.setcard-bodmod { border-color: rgba(51, 109, 244, .26); }
+/* 下载引擎卡片：设置页最上方，用主色强调 */
+.setcard-highlight {
+  position: relative; overflow: hidden;
+  border-color: rgba(51, 109, 244, .34);
+  background: linear-gradient(180deg, var(--primary-soft), transparent 78%), var(--panel);
+  box-shadow: 0 0 0 3px var(--primary-ring), var(--shadow-card);
+}
+.setcard-highlight::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary);
+}
+.setcard-highlight .setrow { padding-left: 21px; }
+.input-engine { min-width: 214px; font-weight: 600; }
+.bodmod-status { color: var(--primary); font-weight: 500; }
+.bodmod-badge {
+  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 99px; flex: none;
+  font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .02em;
+  background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(51, 109, 244, .24);
+}
 .setlabel { flex: 1; min-width: 0; }
 .setname { font-size: 13.5px; font-weight: 600; }
 .sethint { font-size: 12px; color: var(--text-3); margin-top: 3px; line-height: 1.5; }
@@ -1138,6 +1183,16 @@ select.input { padding-right: 6px; }
   padding: 14px 18px; flex-wrap: wrap;
 }
 .dlg-prompt .dlg-foot, .dlg-confirm .dlg-foot { padding-top: 16px; }
+
+/* 下载引擎选择（两个选项按钮） */
+.dlg-engine { width: min(420px, 100%); }
+.dlg-engine-opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.dlg-engine-opt {
+  height: auto; padding: 10px 12px; flex-direction: column; align-items: flex-start; gap: 2px;
+  white-space: normal; text-align: left;
+}
+.dlg-engine-name { font-size: 13.5px; font-weight: 600; }
+.dlg-engine-hint { font-size: 12px; color: var(--text-3); }
 
 /* 目录选择器（含独立「上一级」与「新建文件夹」工具栏） */
 .picker-toolbar {

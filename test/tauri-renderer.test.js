@@ -210,6 +210,13 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     await until('!!document.querySelector(' + JSON.stringify(selector) + ')', selector);
     await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
   }
+  // 下载前会弹出「选择下载引擎」，统一在这里选一个引擎再继续后续断言
+  async function pickEngine(engine) {
+    const value = engine || 'proprietary';
+    await until('!!document.querySelector(".overlay:not(.overlay-out) .dlg-engine [data-engine=' + value + ']")', 'download engine chooser');
+    await click('.overlay:not(.overlay-out) .dlg-engine [data-engine=' + value + ']');
+    await until('!document.querySelector(".overlay:not(.overlay-out) .dlg-engine")', 'download engine chosen');
+  }
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
@@ -635,12 +642,16 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     assert.equal(await evaluate('document.getElementById("set-down-strategy").value'), 'auto');
     assert.equal(await evaluate('document.getElementById("manual-download-parallel").hidden'), true);
     assert.equal(await evaluate('document.getElementById("set-metadata-timeout").value'), '6');
-    for (const [id, value] of [['set-up-part', '5'], ['set-down-parallel', '12'], ['set-down-strategy', 'parallel'], ['set-metadata-timeout', '0']]) {
+    // 下载引擎下拉：默认「原作者引擎」，选项顺序固定
+    assert.equal(await evaluate('document.getElementById("set-download-engine").value'), 'proprietary');
+    assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("#set-download-engine option")).map(o=>[o.value,o.textContent])'),
+      [['proprietary', '原作者引擎（高速，推荐）'], ['native', '内置 Rust 引擎（兼容备用）']]);
+    for (const [id, value] of [['set-up-part', '5'], ['set-down-parallel', '12'], ['set-down-strategy', 'parallel'], ['set-download-engine', 'native'], ['set-metadata-timeout', '0']]) {
       await evaluate('document.getElementById(' + JSON.stringify(id) + ').value=' + JSON.stringify(value) + ';document.getElementById(' + JSON.stringify(id) + ').dispatchEvent(new Event("change",{bubbles:true}))');
     }
     await until('!document.getElementById("manual-download-parallel").hidden', 'manual limits only in parallel mode');
     await click('[data-theme="dark"].seg');
-    await until('__fixture.settings.uploadPartConcurrency===5 && __fixture.settings.downloadParallel===12 && __fixture.settings.downloadStrategy==="parallel" && __fixture.settings.backgroundMetadataTimeoutSeconds===0 && document.documentElement.dataset.theme==="dark"', 'settings saved');
+    await until('__fixture.settings.uploadPartConcurrency===5 && __fixture.settings.downloadParallel===12 && __fixture.settings.downloadStrategy==="parallel" && __fixture.settings.downloadEngine==="native" && __fixture.settings.backgroundMetadataTimeoutSeconds===0 && document.documentElement.dataset.theme==="dark"', 'settings saved');
     await click('[data-view="files"]');
   });
 
@@ -725,7 +736,15 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
   });
 
   await t.test('download progress, pause/resume/cancel/retry, file reveal and record cleanup', async () => {
+    // 取消「选择下载引擎」不创建任务、也不视为失败
+    const dlBeforeCancel = await evaluate('__fixtureCalls.filter(call=>call.method==="transfer.download").length');
     await click('.row [data-op="download"]');
+    await until('!!document.querySelector(".overlay:not(.overlay-out) .dlg-engine")', 'download engine chooser');
+    await click('.overlay:not(.overlay-out) .dlg-engine .dlg-foot .btn');
+    await until('!document.querySelector(".overlay:not(.overlay-out) .dlg-engine")', 'download engine chooser cancelled');
+    assert.equal(await evaluate('__fixtureCalls.filter(call=>call.method==="transfer.download").length'), dlBeforeCancel);
+    await click('.row [data-op="download"]');
+    await pickEngine();
     await until('QKUI.state.transfers.length===1', 'download task');
     assert.deepEqual(await evaluate('__fixtureCalls.find(call=>call.method==="transfer.download").params'), { fids: ['7000'], names: ['renamed.txt'], localDir: '/fixture' });
     await click('[data-view="transfers"]');
@@ -742,6 +761,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     await until('!document.querySelector(".trow")', 'canceled record cleared');
     await evaluate('QKUI.setView("files")');
     await click('.row [data-op="download"]');
+    await pickEngine();
     await until('QKUI.state.transfers.length===1', 'second download');
     await evaluate('__fixture.tasks[0].status="error";__fixture.tasks[0].error="fixture error";__fixtureEmit("qk:transfer-update",__fixture.tasks);QKUI.setView("transfers")');
     await click('.trow [data-tact="retry"]');
@@ -1056,7 +1076,9 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     await until('__fixture.settings.askDownloadDir===true', 'askDownloadDir persisted');
     await evaluate('__fixture.customSaveDir="/fixture/custom-one";QKUI.setView("files")');
     await evaluate('document.querySelector(".row[data-fid=\\"1\\"] .op[data-op=\\"download\\"]").click()');
+    await pickEngine('native');
     await until('__fixtureCalls.some(c=>c.method==="transfer.download" && c.params.localDir==="/fixture/custom-one")', 'downloaded to per-file custom directory');
+    assert.equal(await evaluate('__fixture.settings.downloadEngine'), 'native', 'engine choice persisted to settings');
     assert.equal(await evaluate('__fixture.settings.downloadDir'), '/fixture', 'default downloadDir preserved');
 
     // 6. 并发上限放宽 + 超过阈值显示提醒
@@ -1253,6 +1275,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     // 2. 递归下载单个文件夹：自动扫描子目录并传 relDirs 保留层级结构
     const dlBefore = await evaluate('__fixtureCalls.filter(c=>c.method==="transfer.download").length');
     await click('.row[data-fid="dir-pack"] .op[data-op="download"]');
+    await pickEngine();
     await until('__fixtureCalls.filter(c=>c.method==="transfer.download").length>' + dlBefore, 'recursive folder download queued');
     const folderDlParams = await evaluate('__fixtureCalls.filter(c=>c.method==="transfer.download").at(-1).params');
     assert.deepEqual(folderDlParams.fids, ['pack-f1', 'pack-f2']);
@@ -1265,6 +1288,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     await click('.row[data-fid="dir-pack"] input[type="checkbox"]');
     await click('.row[data-fid="root-doc"] input[type="checkbox"]');
     await click('#bulkbar [data-bulk="download"]');
+    await pickEngine();
     await until('__fixtureCalls.filter(c=>c.method==="transfer.download").length>' + dlBeforeMix, 'mixed folder+file bulk download queued');
     const mixParams = await evaluate('__fixtureCalls.filter(c=>c.method==="transfer.download").at(-1).params');
     assert.deepEqual(mixParams.fids, ['root-doc', 'pack-f1', 'pack-f2']);
@@ -1273,6 +1297,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     // 空目录下载不抛异常、不创建空任务，弹出友好提示
     const dlBeforeEmpty = await evaluate('__fixtureCalls.filter(c=>c.method==="transfer.download").length');
     await click('.row[data-fid="dir-empty"] .op[data-op="download"]');
+    await pickEngine();
     await until('document.getElementById("toasts").textContent.includes("没有可下载的文件")', 'empty folder friendly toast');
     assert.equal(await evaluate('__fixtureCalls.filter(c=>c.method==="transfer.download").length'), dlBeforeEmpty);
 
@@ -1290,6 +1315,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
         QKUI.navigate('0','全部文件',undefined,{skipCache:true});
       })()`);
       await click('.row[data-fid="stress-root"] .op[data-op="download"]');
+      await pickEngine();
       await until('document.querySelector(".overlay:not(.overlay-out) .dlg-msg")?.textContent.includes("5101")', 'large scan confirmation');
       await click('.overlay:not(.overlay-out) .dlg-foot .btn:last-child');
       const calls = '__fixtureCalls.filter(c=>c.method==="transfer.download").slice('+before+')';
@@ -1400,6 +1426,7 @@ test('renderer DOM: virtual paging, file operations, transfers, settings and acc
     // Select both folder (share-dir-1) and file (share-file-1), trigger direct download
     await click('.share-sel-meta input[type="checkbox"]');
     await click('.share-footer-actions .btn-primary');
+    await pickEngine();
     await until('__fixtureCalls.some(c => c.method === "transfer.download")', 'direct share download queued');
     const dlCall = await evaluate('__fixtureCalls.filter(c => c.method === "transfer.download").at(-1).params');
     assert.equal(dlCall.share.pwdId, 'shareDemo88');

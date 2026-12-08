@@ -682,7 +682,7 @@ pub(crate) struct Inner {
     last_progress_notify: AtomicU64,
     observer: Mutex<Option<TelemetryObserver>>,
     #[allow(dead_code)]
-    pub(crate) engine: crate::engine::EngineState,
+    pub(crate) engine: crate::bomod::EngineState,
 }
 #[derive(Clone)]
 pub struct TransferManager {
@@ -1251,7 +1251,7 @@ impl TransferManager {
                 }
             }
         }
-        let engine = crate::engine::EngineState::new(&core)?;
+        let engine = crate::bomod::EngineState::new(&core)?;
         let initial_seq = u64::from(changed);
         let result = Self {
             expected_generation: None,
@@ -1351,7 +1351,7 @@ impl TransferManager {
         }
     }
     pub fn engine_kind(&self) -> &'static str {
-        crate::engine::ENGINE_KIND
+        crate::bomod::engine_kind()
     }
     pub fn set_observer(&self, observer: Arc<dyn Fn(Value) + Send + Sync>) {
         if let Ok(mut guard) = self.inner.observer.lock() {
@@ -1961,9 +1961,9 @@ impl TransferManager {
             tel.record_queue_dispatch(queue_depth, wait_ms);
             tokio::spawn(async move {
                 let result = if kind == "upload" {
-                    crate::engine::run_upload(&manager, &id, &token, &tel).await
+                    crate::bomod::run_upload(&manager, &id, &token, &tel).await
                 } else {
-                    crate::engine::run_download(&manager, &id, &token, &tel).await
+                    crate::bomod::run_download(&manager, &id, &token, &tel).await
                 };
                 let state_for_disk = manager.clone();
                 let task_to_save = id.clone();
@@ -2492,7 +2492,7 @@ impl TransferManager {
         for task in &removed {
             self.remove_checkpoint_sidecar(&task.id);
             if task.kind == "download" && task.status != "done"
-                && crate::engine::cleanup_download(task).await.is_err()
+                && crate::bomod::cleanup_download(task).await.is_err()
             {
                 cleanup_failed += 1;
             }
@@ -2582,7 +2582,7 @@ impl TransferManager {
             let _control = self.inner.controls.lock().await;
             if let Ok(t) = self.task(id) {
                 if t.status == "canceled" {
-                    crate::engine::cleanup_download(&t).await?;
+                    crate::bomod::cleanup_download(&t).await?;
                 }
             }
         }

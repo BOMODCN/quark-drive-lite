@@ -1,6 +1,8 @@
 # Quark Drive Lite 授权架构与开闭源边界说明 · Licensing Guide
 
-Copyright © 2026 BOMODCN
+Copyright © 2026 BOMODCN（二次开发维护）
+
+> 上游原作者：**xiaodianshiuwu**（<https://github.com/xiaodianshiuwu/quark-drive-lite>）。本仓库在其公开成果基础上二次开发，原作者的自研高速引擎仍为专有实现，不在本仓库内。
 
 Quark Drive Lite 正式采用 **Open Core（混合授权）** 架构：在保护项目自主研发的核心引擎与官方服务端基础设施的同时，尽最大程度以标准 **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)** 保持客户端主体、网盘业务、桌面交互、云工具、AI / MCP 子系统及开发工具的完全开放与透明。
 
@@ -22,7 +24,7 @@ Quark Drive Lite 正式采用 **Open Core（混合授权）** 架构：在保护
 
 - 除上述明确列出的专有核心引擎及第三方代码外，本公开仓库中所有项目自有代码（包括公开引擎接口、适配器、IPC 契约、测试空桩、文档与脚本）均统一采用标准 **`AGPL-3.0-only`** 许可证（见根目录 [`LICENSE`](LICENSE)）。
 - **无额外商业限制**：本项目不采用自定义非商业条款，完全尊重并保留标准 `AGPL-3.0-only` 所允许的一切合法使用、修改、商业应用及再分发权利（前提是履行 AGPL-3.0 义务，包括保留版权声明、以相同协议开源衍生代码，以及在提供网络交互服务时按第 13 条提供对应源码）。
-- **纯公开源码构建说明**：本公开仓库无需任何私有服务器或闭源源码即可独立编译、启动并运行公开测试（`npm run check`、`cargo test --workspace --locked`、`npm test`、`npm run verify:native`）。公开适配器支持浏览、搜索、管理、云工具、AI/MCP 与任务持久化。执行传输时返回 `ENGINE_UNAVAILABLE`。
+- **纯公开源码构建说明**：本公开仓库无需任何私有服务器或闭源源码即可独立编译、启动并运行公开测试（`npm run check`、`cargo test --workspace --locked`、`npm test`、`npm run verify:native`）。公开适配器支持浏览、搜索、管理、云工具、AI/MCP 与任务持久化。**下载**由仓库自带的 Rust 原生多连接分片引擎执行；**上传**依赖原作者专有引擎，公开构建返回 `ENGINE_UNAVAILABLE`。
 
 ---
 
@@ -30,7 +32,8 @@ Quark Drive Lite 正式采用 **Open Core（混合授权）** 架构：在保护
 
 > **重要区分**：GitHub Releases 发布的预编译完整安装包包含 **AGPL 公开组件 + 专有核心自研引擎**，因此**官方完整发行版并非纯开源软件**。
 
-- **双重授权合法性**：截至架构迁移基准提交，本仓库全部历史提交均为作者 `BOMODCN` 单一版权人独立创作，且项目全部第三方依赖中不存在任何 GPL / AGPL / SSPL 强传染性库（详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)）；后续外部贡献者通过 [`CLA.md`](CLA.md) 授予作者对应的双重授权许可。
+- **双重授权合法性**：截至架构迁移基准提交，本仓库全部历史提交均为作者 `BOMODCN` 单一版权人独立创作，且项目 Rust 依赖树中不存在任何 GPL / AGPL / SSPL 强传染性库（详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)）；后续外部贡献者通过 [`CLA.md`](CLA.md) 授予作者对应的双重授权许可。
+  > **说明**：公开构建的下载引擎为仓库自有 Rust 实现（AGPL-3.0-only），不再内嵌任何 GPL 第三方二进制，因此不改变上述双重授权结构。
 - 因此，作为全部自有代码的版权人，作者依法同时：
   1. 将公开部分以标准 **`AGPL-3.0-only`** 协议向社区公开发布；
   2. 将包含专有核心引擎的**官方预编译完整发行版**以独立软件使用许可（见 [`docs/OFFICIAL_RELEASE_EULA.md`](docs/OFFICIAL_RELEASE_EULA.md)）免费提供给终端用户使用，同时完整履行所有第三方依赖（含 5 个未修改的 MPL-2.0 Crate）的署名与源码告知义务。

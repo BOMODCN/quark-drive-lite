@@ -6,7 +6,8 @@ Quark Drive Lite 采用 **Open Core（混合授权）** 模块化架构，在保
 - `src-tauri`（**AGPL-3.0-only**）：原生窗口管理、最小权限 IPC 白名单（`qk_call` 仅对受信任主窗口开放，悬浮窗仅限只读/置顶子集，远端登录窗口零本地权限）、登录 Cookie 采集、系统对话框与单实例锁温和退出（无崩溃弹窗）。
 - `crates/quark-core`（**AGPL-3.0-only**）：与桌面壳解耦的夸克官方 HTTP/API 客户端、Cookie 轮换、QCK2 AES-256-GCM 加密会话/设置存储（含跨平台原子写入重试）、云工具接口及公开通用调优参数载体（`tuning.rs`）。核心完全本地离线，不包含作者服务器、在线更新、公告或遥测上报代码。
 - `crates/quark-transfer`（**调度壳与接口 AGPL-3.0-only** / **专有核心引擎闭源**）：
-  - **公开部分**：`lib.rs`、`manager.rs`（持久化队列、任务生命周期、批量重排与状态事件分发）、`protocol.rs`（跨平台文件名/路径清洗与 Content-Range 校验）、`engine_public.rs`（公开引擎适配空桩，`engineKind = "public-stub"`）及 `build.rs`（强制防护构建脚本）。
+  - **公开部分**：`lib.rs`、`manager.rs`（持久化队列、任务生命周期、批量重排与状态事件分发）、`protocol.rs`（跨平台文件名/路径清洗与 Content-Range 校验）及 `build.rs`（强制防护构建脚本）。
+  - **BOMODCN 二次开发追加（与原作者代码目录分离）**：`bomod/native.rs`（内置 Rust 原生多连接 Range 分片下载引擎，`engineKind = "rust-native"`；上传仍为空桩）、`bomod/select.rs`（引擎调度：按设置项 `downloadEngine` 在原作者专有引擎与内置引擎之间选择）；对应设置项集中在 `quark-core/src/bomod.rs`，界面集中在「设置 → 二次开发增强」。
   - **专有核心引擎**（独立私有仓库，静态特性 `proprietary-engine` 启用，位于构建期注入路径 `src/engine_private/`，`.gitignore` 强制忽略）：自研高速并发下载/上传引擎、HTTP/1.1 独立下载池、全局连接与缓冲预算、自适应并发爬坡、卡死检测自愈、慢节点切换、OSS 协议扩展、增量 SHA-1 前缀算法与私有动态调优策略。
   - **防静默回退**：官方发布构建强制开启 `QDL_REQUIRE_PROPRIETARY_ENGINE=1` + `--features proprietary-engine`，若缺失私有引擎源码，`build.rs` 在编译阶段立即报错中断，绝不静默回退至公开空桩。
 - `crates/quark-agent`（**AGPL-3.0-only**）：目录白名单策略、20 个网盘与传输工具（通过 `TransferManager::call` 公开契约调用，与专有引擎实现完全解耦）、内容绑定计划、加密配置、审计日志、内置对话及本地鉴权 MCP 网关（Unix socket / Windows named pipe，默认关闭）。

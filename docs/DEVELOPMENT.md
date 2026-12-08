@@ -25,7 +25,7 @@ macOS 默认构建 `.app`，Linux 默认构建 `.deb` 与 `.AppImage`，Windows 
 
 - `crates/quark-core`（AGPL-3.0-only）：独立账号会话、API、文件操作、云工具、设置与加密存储；完全本地离线，不包含作者服务器、在线更新、公告或遥测代码。
 - `crates/quark-transfer`（公开框架 AGPL-3.0-only；核心引擎闭源）：
-  - 公开源码包含持久化任务队列与状态管理（`manager.rs`）、跨平台路径与 Range 清洗（`protocol.rs`）及公开引擎适配器（`engine_public.rs`）；
+  - 公开源码包含持久化任务队列与状态管理（`manager.rs`）、跨平台路径与 Range 清洗（`protocol.rs`）及 BOMODCN 追加的内置引擎与调度（`bomod/native.rs`、`bomod/select.rs`，与原作者代码目录分离）；
   - 官方完整构建通过 `--features proprietary-engine` 与 `QDL_REQUIRE_PROPRIETARY_ENGINE=1` 静态链接受控私有仓库中的 `src/engine_private/` 核心高速传输引擎；公开构建无需任何私有源码即可完成完整编译与测试。
 - `crates/quark-agent`（AGPL-3.0-only）：Agent 工具层（20 个工具，含 `delete_entries`）、本机 MCP 网关、内置对话与脱敏审计日志。
 - `src-tauri`（AGPL-3.0-only）：原生窗口、登录、系统对话框、受限 IPC 命令与生命周期。

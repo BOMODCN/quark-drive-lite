@@ -347,8 +347,7 @@ pub(crate) fn merge_set_cookie(doc: &mut Value, headers: &[String], response_pat
     true
 }
 pub(crate) fn settings(doc: &Value) -> Value {
-    merge_settings(
-        json!({
+    let mut base = json!({
             "downloadDir":dirs::download_dir().unwrap_or_else(std::env::temp_dir).to_string_lossy(),
             "askDownloadDir":false,
             "uploadConcurrency":2,
@@ -365,9 +364,10 @@ pub(crate) fn settings(doc: &Value) -> Value {
             "clipboardShareDetect":true,
             "viewMode":"list",
             "sortBy":"file_type:asc,updated_at:desc"
-        }),
-        doc["settings"].clone(),
-    )
+        });
+    // [BOMODCN] 二次开发追加设置项的默认值。
+    crate::bomod::defaults(&mut base);
+    merge_settings(base, doc["settings"].clone())
 }
 pub(crate) fn merge_settings(mut base: Value, patch: Value) -> Value {
     let Some(p) = patch.as_object() else {
@@ -403,6 +403,8 @@ pub(crate) fn merge_settings(mut base: Value, patch: Value) -> Value {
             base[key] = json!((value.floor() as i64).max(1));
         }
     }
+    // [BOMODCN] 二次开发追加设置项的校验（如 downloadEngine）。
+    crate::bomod::merge(&mut base, p);
     if let Some(strategy) = p
         .get("downloadStrategy")
         .and_then(Value::as_str)

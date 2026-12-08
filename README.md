@@ -7,6 +7,8 @@
 **极致轻量、高速直连、干净克制的夸克网盘跨平台客户端**  
 基于 **Tauri 2 + Rust** 原生内核 · Windows / macOS / Linux 桌面 + Linux 无桌面 Web 端
 
+> **署名与来源**：本项目原作者为 **[xiaodianshiuwu](https://github.com/xiaodianshiuwu/quark-drive-lite)**，本仓库由 **BOMODCN** 二次开发与维护。原作者的自研高速传输引擎为专有实现，不在本仓库内；本版本的下载能力由仓库自带的 **Rust 原生多连接分片引擎** 提供。
+
 [![Release](https://img.shields.io/github/v/release/BOMODCN/quark-drive-lite?style=flat-square&color=2F66F6&label=v1.4.0%20%E6%AD%A3%E5%BC%8F%E7%89%88)](https://github.com/BOMODCN/quark-drive-lite/releases/latest)
 [![Platform](https://img.shields.io/badge/支持平台-Win%20x64%20%7C%20macOS%20arm64%2Fx64%20%7C%20Linux%20%26%20Web-0ea5e9?style=flat-square)](https://github.com/BOMODCN/quark-drive-lite/releases/latest)
 [![Stack](https://img.shields.io/badge/架构-Tauri%202%20%2B%20Rust-f97316?style=flat-square)](#%EF%B8%8F-核心架构与隐私承诺)
@@ -92,7 +94,9 @@
 
 ### 1. 下载官方预编译完整版（推荐普通用户）
 
-前往 [**GitHub Releases（最新版 v1.4.0）**](https://github.com/BOMODCN/quark-drive-lite/releases/latest) 选择对应系统安装包：
+前往 [**GitHub Releases（最新版 v1.4.0）**](https://github.com/BOMODCN/quark-drive-lite/releases/latest) 选择对应系统的发行文件。
+
+> **本仓库构建产物为免安装的便携单文件**：`npm run build` 只生成一个可执行文件（Windows 为 `target/release/quark-drive-lite-tauri.exe`，下载引擎已内嵌），不产出 NSIS/MSI/DMG/DEB/AppImage 等安装包，也不需要管理员权限或系统目录写入。
 
 | 平台 | 安装包文件 | 说明 |
 |---|---|---|
@@ -178,7 +182,9 @@ npm start
 
 > ⚠️ **公开源码构建边界说明**：
 > - 从本公开仓库直接编译**无需作者服务器或闭源源码**，可完整运行登录、外链浏览与保存到网盘、本地目录管理、云工具、AI 实验室 / MCP、悬浮窗、队列持久化与全套公开自动化测试。
-> - 专有高速传输引擎不在本公开仓库内，公开构建默认使用 `crates/quark-transfer/src/engine_public.rs` 公开引擎适配器（`engineKind: "public-stub"`），触发下载/上传时会提示需要专有引擎或自行接入实现。普通用户请直接下载 [GitHub Releases 官方完整版](https://github.com/BOMODCN/quark-drive-lite/releases/latest)。
+> - 原作者专有的高速传输引擎不在本公开仓库内，公开构建使用 `crates/quark-transfer/src/bomod/native.rs` 内置引擎（`engineKind: "rust-native"`；BOMODCN 追加，与原作者代码目录分离）：
+>   - **下载可用**：内置 Rust 原生多连接引擎，先换取夸克直链（含会话保活与 `23018` 重试），再按 HTTP Range 分片并行下载、断点续传并原子改名，全程在本进程内完成，不依赖任何外部可执行文件。
+>   - **上传不可用**：上传依赖原作者专有引擎，触发时返回 `ENGINE_UNAVAILABLE`。普通用户请直接下载 [GitHub Releases 官方完整版](https://github.com/BOMODCN/quark-drive-lite/releases/latest)。
 
 常用开发与验证命令：
 

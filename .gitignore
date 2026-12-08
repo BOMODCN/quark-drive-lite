@@ -11,6 +11,7 @@
 
 # ── 构建产物（可用打包命令重新生成）──
 /dist/
+/发布/
 /.build-staging/
 *.asar
 *.exe
@@ -65,6 +66,7 @@ desktop.ini
 
 # Rust / Tauri
 /target/
+/.build-tmp/
 /src-tauri/gen/
 transfer-tasks.json
 app.lock
@@ -75,3 +77,5 @@ app.lock
 
 # Proprietary core engine overlay (never commit to public AGPL repo)
 crates/quark-transfer/src/engine_private/
+PROPRIETARY_ENGINE_LICENSE.txt
+/QuarkDriveLite-ProprietaryEngine-*/

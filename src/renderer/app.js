@@ -63,6 +63,7 @@
       downloadConcurrency: 2,
       downloadParallel: 16,
       downloadStrategy: 'auto',
+      downloadEngine: 'proprietary',
       backgroundMetadataTimeoutSeconds: 6,
       uploadPartConcurrency: 3,
       theme: 'light',
@@ -1070,6 +1071,74 @@
         }
       });
     });
+  }
+
+  /** 下载前选择下载引擎。返回 'proprietary' | 'native'；取消返回 null。 */
+  function chooseEngineDialog() {
+    var current = normalizeEngine(state.settings.downloadEngine);
+    return new Promise(function (resolve) {
+      openOverlay(function (ui) {
+        ui.setResolve(resolve);
+        ui.panel.classList.add('dlg-confirm', 'dlg-engine');
+        var head = h('div', 'dlg-head');
+        head.appendChild(icon('info', 'dlg-ic'));
+        head.appendChild(h('h3', 'dlg-title', '选择下载引擎'));
+        ui.panel.appendChild(head);
+
+        var body = h('div', 'dlg-body');
+        body.appendChild(h('p', 'dlg-msg', '选择本次下载使用的引擎，选择结果会保存为默认设置。'));
+        var opts = h('div', 'dlg-engine-opts');
+        [
+          { value: 'proprietary', name: '原作者引擎', hint: '高速，推荐' },
+          { value: 'native', name: '内置 Rust 引擎', hint: '兼容备用' }
+        ].forEach(function (item, index) {
+          var btn = h('button', 'btn dlg-engine-opt' + (item.value === current ? ' active' : ''));
+          btn.type = 'button';
+          btn.setAttribute('data-engine', item.value);
+          if (index === 0) btn.dataset.autofocus = '1';
+          btn.appendChild(h('span', 'dlg-engine-name', item.name));
+          btn.appendChild(h('span', 'dlg-engine-hint', item.hint));
+          btn.addEventListener('click', function () { ui.close(item.value); });
+          opts.appendChild(btn);
+        });
+        body.appendChild(opts);
+        ui.panel.appendChild(body);
+
+        var foot = h('div', 'dlg-foot');
+        var cancel = h('button', 'btn');
+        cancel.type = 'button';
+        cancel.textContent = '取消';
+        cancel.addEventListener('click', function () { ui.close(null); });
+        foot.appendChild(cancel);
+        ui.panel.appendChild(foot);
+      });
+    });
+  }
+
+  /*
+   * ===== BOMODCN 二次开发追加：下载引擎选择 =====
+   * 引擎标识与可用性判断只在这里登记一份；设置下拉与下载前弹窗共用。
+   * 当前构建不含原作者引擎（engineKind 为 rust-native）时直接使用内置引擎，不再弹窗。
+   */
+  function normalizeEngine(value) {
+    return value === 'native' ? 'native' : 'proprietary';
+  }
+
+  /** 当前构建是否包含原作者引擎；拿不到构建信息时按包含处理。 */
+  function hasProprietaryEngine() {
+    return !(state.appInfo && state.appInfo.engineKind === 'rust-native');
+  }
+
+  /** 记录引擎选择；与当前设置一致时不重复写盘。 */
+  async function persistEngine(engine) {
+    if (!engine || engine === state.settings.downloadEngine) return;
+    await saveSettings({ downloadEngine: engine });
+  }
+
+  /** 下载前选择引擎；只有一种引擎可用时不弹窗，取消返回 null。 */
+  async function chooseEngine() {
+    if (!hasProprietaryEngine()) return 'native';
+    return chooseEngineDialog();
   }
 
   /** 文本输入对话框（新建文件夹 / 重命名）。validate 返回错误文案或 null。 */
@@ -5086,6 +5155,9 @@
         var picked = Array.from(session.selected.values());
         if (!picked.length || !session.stoken) return;
         setError('');
+        var engine = await chooseEngine();
+        if (!engine) return;
+        await persistEngine(engine);
         var dir = state.settings.downloadDir;
         if (state.settings.askDownloadDir || !dir) {
           var hadDefault = !!dir;
@@ -5173,6 +5245,9 @@
       toast('info', '正在处理已选文件夹，请稍候');
       return;
     }
+    var engine = await chooseEngine();
+    if (!engine) return;
+    await persistEngine(engine);
     if (hasDirs) folderDownloadScanning = true;
     var queued = 0;
     try {
@@ -7587,6 +7662,19 @@
     } else {
       el.appVersionText.textContent = '夸克网盘极简版 v1.2.0 · Tauri 2 + Rust';
     }
+    var engineText = $('engine-kind-text');
+    if (engineText) {
+      var kind = info && info.engineKind ? String(info.engineKind) : '';
+      var select = $('set-download-engine');
+      if (select) {
+        var proprietaryOption = select.querySelector('option[value="proprietary"]');
+        if (proprietaryOption) proprietaryOption.disabled = !hasProprietaryEngine();
+      }
+      var engineName = hasProprietaryEngine() ? '原作者引擎' : '内置 Rust 引擎';
+      engineText.textContent = kind
+        ? ('当前可用：' + engineName + '（' + kind + '）')
+        : ('当前可用：' + engineName);
+    }
   }
 
   async function loadAppInfo() {
@@ -7690,6 +7778,7 @@
           downloadParallel: Math.max(1, Number(s.downloadParallel) || 16),
           backgroundMetadataTimeoutSeconds: s.backgroundMetadataTimeoutSeconds == null ? 6 : minInt(s.backgroundMetadataTimeoutSeconds, 0, 6),
           downloadStrategy: ['auto', 'sequential', 'parallel'].indexOf(s.downloadStrategy) >= 0 ? s.downloadStrategy : 'auto',
+          downloadEngine: normalizeEngine(s.downloadEngine),
           uploadPartConcurrency: Math.max(1, Number(s.uploadPartConcurrency) || 3),
           theme: s.theme === 'dark' ? 'dark' : 'light',
           aiBetaEnabled: s.aiBetaEnabled === true,
@@ -7727,6 +7816,7 @@
     if (el.upPart) el.upPart.value = state.settings.uploadPartConcurrency;
     if (el.downParallel) el.downParallel.value = state.settings.downloadParallel;
     if (el.downStrategy) el.downStrategy.value = state.settings.downloadStrategy;
+    if (el.downloadEngine) el.downloadEngine.value = state.settings.downloadEngine;
     var manualParallel = $('manual-download-parallel');
     if (manualParallel) manualParallel.hidden = state.settings.downloadStrategy !== 'parallel';
     if (el.metadataTimeout) el.metadataTimeout.value = state.settings.backgroundMetadataTimeoutSeconds;
@@ -8623,6 +8713,10 @@ function fmtInt(n) {
     if (el.downStrategy) el.downStrategy.addEventListener('change', function () {
       saveSettings({ downloadStrategy: el.downStrategy.value });
     });
+    if (el.downloadEngine) el.downloadEngine.addEventListener('change', function () {
+      var v = normalizeEngine(el.downloadEngine.value);
+      persistEngine(v);
+    });
     var openProfile = $('btn-profile-open');
     if (openProfile) openProfile.addEventListener('click', function () {
       if (profileLocation) API.dialog.openPath(profileLocation.active).catch(function (err) { reportError(err, '打开资料目录失败'); });
@@ -8662,11 +8756,7 @@ function fmtInt(n) {
         saveSettings({ floatingUnarchiveWindow: b.dataset.floatUnarchive === 'on' });
       });
     }
-    if (el.btnCopyQq) {
-      el.btnCopyQq.addEventListener('click', function () {
-        copyText('1125585497', 'QQ 群号（1125585497）');
-      });
-    }
+
     var fbCopyEmail = $('fb-copy-email');
     if (fbCopyEmail) fbCopyEmail.addEventListener('click', function () {
       copyText('zhcool520@qq.com', 'QQ 邮箱（zhcool520@qq.com）');
@@ -8678,6 +8768,10 @@ function fmtInt(n) {
     var fbCopySpecialQq = $('fb-copy-special-qq');
     if (fbCopySpecialQq) fbCopySpecialQq.addEventListener('click', function () {
       copyText('319472526', '特供 QQ 群号（319472526）');
+    });
+    var fbCopyOriginalQq = $('fb-copy-qq-original');
+    if (fbCopyOriginalQq) fbCopyOriginalQq.addEventListener('click', function () {
+      copyText('1054152586', '原作者群号（1054152586）');
     });
     if (el.setAiBeta) {
       el.setAiBeta.addEventListener('click', function (e) {
@@ -9109,13 +9203,13 @@ function fmtInt(n) {
     el.downParallel = $('set-down-parallel');
     el.metadataTimeout = $('set-metadata-timeout');
     el.downStrategy = $('set-down-strategy');
+    el.downloadEngine = $('set-download-engine');
     el.setPerfWarn = $('set-perf-warn');
     el.setPerfWarnText = $('set-perf-warn-text');
     el.themeSeg = $('set-theme');
     el.setClipboardShareDetect = $('set-clipboard-share-detect');
     el.setFloatBall = $('set-float-ball');
     el.setFloatUnarchive = $('set-float-unarchive');
-    el.btnCopyQq = $('btn-copy-qq');
     el.aiBetaCard = $('ai-beta-card');
     el.aiBetaHint = $('ai-beta-hint');
     el.setAiBeta = $('set-ai-beta');

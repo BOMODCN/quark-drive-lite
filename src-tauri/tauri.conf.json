@@ -26,8 +26,8 @@
     }
   },
   "bundle": {
-    "active": true,
-    "targets": "all",
+    "active": false,
+    "targets": [],
     "category": "Utility",
     "shortDescription": "夸克网盘极简客户端，Tauri 2 与 Rust 核心",
     "macOS": {

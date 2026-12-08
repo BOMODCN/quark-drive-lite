@@ -5,6 +5,10 @@ mod share;
 mod store;
 pub mod tuning;
 
+// ===== BOMODCN 二次开发追加：新增设置项集中登记 =====
+mod bomod;
+pub use bomod::{DOWNLOAD_ENGINE_KEY, ENGINE_NATIVE, ENGINE_PROPRIETARY};
+
 use reqwest::{header, redirect::Policy, Client, Method, Url};
 use serde::Serialize;
 use serde_json::{json, Value};

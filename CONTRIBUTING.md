@@ -33,7 +33,7 @@ npm test               # 前端契约、AI 门控与无头 Chrome DOM 回归
 npm run verify:native  # 原生 WebView 端到端冒烟验证（可选，需桌面环境）
 ```
 
-> 说明：公开源码构建默认使用 `engine_public.rs` 公开引擎适配器，**无需任何私有源码或服务器**即可完成完整编译、界面调试与自动化测试。
+> 说明：公开源码构建默认使用 `crates/quark-transfer/src/bomod/native.rs` 内置引擎，**无需任何私有源码或服务器**即可完成完整编译、界面调试与自动化测试。
 
 ## 4. 提交规范与安全红线
 

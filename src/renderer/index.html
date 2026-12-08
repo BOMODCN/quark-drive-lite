@@ -353,6 +353,29 @@
         <h2 class="section-title">设置</h2>
       </div>
 
+      <!--
+        BOMODCN 二次开发追加：下载引擎（设置页最上方，只放这一项）。
+        交流群、版本致谢等其余二次开发内容统一放在「问题反馈」页。
+      -->
+      <div class="setcard setcard-bodmod setcard-highlight" id="bodmod-card">
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname setname-badge">
+              <span>下载引擎</span>
+              <span class="bodmod-badge">BOMODCN</span>
+            </div>
+            <div class="sethint">下载前会按这里的设置选择引擎：原作者引擎是高速通道（仅完整构建可用），内置 Rust 引擎在本进程内分片下载，可作为兼容备用。</div>
+            <div class="sethint bodmod-status" id="engine-kind-text">—</div>
+          </div>
+          <div class="setcontrol">
+            <select id="set-download-engine" class="input input-engine" aria-label="下载引擎">
+              <option value="proprietary">原作者引擎（高速，推荐）</option>
+              <option value="native">内置 Rust 引擎（兼容备用）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <div class="setcard">
         <div class="setrow">
           <div class="setlabel">
@@ -393,75 +416,6 @@
               <button type="button" class="seg" data-ask-dl="on" role="radio" aria-checked="false">每次询问目录</button>
             </div>
           </div>
-        </div>
-
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">同时上传的文件数</div>
-            <div class="sethint">多文件上传时同时进行的任务数（不设硬上限，建议 1–6，默认 2）。</div>
-          </div>
-          <div class="setcontrol">
-            <input type="number" id="set-up-conc" class="input input-num" min="1" step="1">
-          </div>
-        </div>
-
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">上传分片并发</div>
-            <div class="sethint">单文件并发上传分片数（不设硬上限，建议 1–12，默认 3；设为 1 使用顺序上传）。</div>
-          </div>
-          <div class="setcontrol">
-            <input type="number" id="set-up-part" class="input input-num" min="1" step="1">
-          </div>
-        </div>
-
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">同时下载的文件数</div>
-            <div class="sethint">多文件下载时同时进行的任务数（不设硬上限，建议 1–6，默认 2）。</div>
-          </div>
-          <div class="setcontrol">
-            <input type="number" id="set-down-conc" class="input input-num" min="1" step="1">
-          </div>
-        </div>
-
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">下载策略</div>
-            <div class="sethint">自动根据文件体积和实际吞吐选择连接数。顺序下载使用单连接，并行下载由你指定连接上限。</div>
-          </div>
-          <div class="setcontrol">
-            <select id="set-down-strategy" class="input" aria-label="下载策略">
-              <option value="auto">自动</option>
-              <option value="sequential">顺序下载</option>
-              <option value="parallel">并行下载</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="setrow" id="manual-download-parallel">
-          <div class="setlabel">
-            <div class="setname">单文件下载连接上限</div>
-            <div class="sethint">单文件并发分片连接数（不设硬上限，建议 1–32，默认 16；新任务及恢复任务生效）。</div>
-          </div>
-          <div class="setcontrol">
-            <input type="number" id="set-down-parallel" class="input input-num" min="1" step="1">
-          </div>
-        </div>
-
-        <div class="setrow">
-          <div class="setlabel">
-            <label class="setname" for="set-metadata-timeout">后台刷新等待时间</label>
-            <div class="sethint">用于容量、账号资料和自动统计文件夹大小，默认 6 秒。填 0 使用完整重试策略。</div>
-          </div>
-          <div class="setcontrol">
-            <input type="number" id="set-metadata-timeout" class="input input-num" min="0" step="1">
-          </div>
-        </div>
-
-        <div class="perf-warn" id="set-perf-warn" role="alert" hidden>
-          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#i-warn"></use></svg>
-          <span id="set-perf-warn-text">当前并行设置高于建议阈值，过高可能导致内存占用升高、界面卡顿或触发服务端限流，请按设备与网络情况酌情调整。</span>
         </div>
 
         <div class="setrow">
@@ -549,6 +503,89 @@
           </div>
         </div>
       </div>
+
+      <details class="setcard set-group" id="set-advanced">
+        <summary class="set-group-head">
+          <span class="set-group-copy">
+            <span class="set-group-title">高级设置</span>
+            <span class="set-group-hint">并发数、分片与等待时间，普通使用无需修改</span>
+          </span>
+          <span class="set-group-state" aria-hidden="true">
+            <span class="set-group-state-closed">展开</span>
+            <span class="set-group-state-open">收起</span>
+          </span>
+          <svg class="set-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"></use></svg>
+        </summary>
+
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">同时上传的文件数</div>
+            <div class="sethint">多文件上传时同时进行的任务数（不设硬上限，建议 1–6，默认 2）。</div>
+          </div>
+          <div class="setcontrol">
+            <input type="number" id="set-up-conc" class="input input-num" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">上传分片并发</div>
+            <div class="sethint">单文件并发上传分片数（不设硬上限，建议 1–12，默认 3；设为 1 使用顺序上传）。</div>
+          </div>
+          <div class="setcontrol">
+            <input type="number" id="set-up-part" class="input input-num" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">同时下载的文件数</div>
+            <div class="sethint">多文件下载时同时进行的任务数（不设硬上限，建议 1–6，默认 2）。</div>
+          </div>
+          <div class="setcontrol">
+            <input type="number" id="set-down-conc" class="input input-num" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">下载策略</div>
+            <div class="sethint">自动根据文件体积和实际吞吐选择连接数。顺序下载使用单连接，并行下载由你指定连接上限。</div>
+          </div>
+          <div class="setcontrol">
+            <select id="set-down-strategy" class="input" aria-label="下载策略">
+              <option value="auto">自动</option>
+              <option value="sequential">顺序下载</option>
+              <option value="parallel">并行下载</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setrow" id="manual-download-parallel">
+          <div class="setlabel">
+            <div class="setname">单文件下载连接上限</div>
+            <div class="sethint">单文件并发分片连接数（1–64，默认 16；内置引擎按 1MB 切分片，小文件也能多连接；新任务及恢复任务生效）。</div>
+          </div>
+          <div class="setcontrol">
+            <input type="number" id="set-down-parallel" class="input input-num" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="setrow">
+          <div class="setlabel">
+            <label class="setname" for="set-metadata-timeout">后台刷新等待时间</label>
+            <div class="sethint">用于容量、账号资料和自动统计文件夹大小，默认 6 秒。填 0 使用完整重试策略。</div>
+          </div>
+          <div class="setcontrol">
+            <input type="number" id="set-metadata-timeout" class="input input-num" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="perf-warn" id="set-perf-warn" role="alert" hidden>
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#i-warn"></use></svg>
+          <span id="set-perf-warn-text">当前并行设置高于建议阈值，过高可能导致内存占用升高、界面卡顿或触发服务端限流，请按设备与网络情况酌情调整。</span>
+        </div>
+      </details>
 
       <!--
         Agent 接入：只做「启停 / 授权范围 / 操作记录 / MCP 配置」，不是聊天窗口。
@@ -652,44 +689,7 @@
         </div>
       </div>
 
-      <div class="setcard">
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">版本与运行环境</div>
-            <div class="sethint" id="app-version-text">夸克网盘极简版 · Tauri 2 + Rust</div>
-            <div class="sethint" id="set-env">—</div>
-          </div>
-          <div class="setcontrol">
-            <button type="button" class="btn btn-sm" id="btn-open-tutorial">查看使用教程</button>
-            <button type="button" class="btn btn-sm btn-ghost" id="btn-env-check">重新检测桥接层</button>
-          </div>
-        </div>
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname setname-badge">
-              <span>项目交流 QQ 群</span>
-              <span class="qq-group-pill">1125585497</span>
-            </div>
-            <div class="sethint">「夸克网盘项目交流群」——欢迎自愿加入，一起交流使用体验、反馈问题与新功能想法，共同让项目变得更好。</div>
-          </div>
-          <div class="setcontrol">
-            <button type="button" class="btn btn-sm" id="btn-copy-qq">复制群号</button>
-          </div>
-        </div>
-        <div class="setrow">
-          <div class="setlabel">
-            <div class="setname">常用快捷键</div>
-            <div class="shortcuts-grid">
-              <span><kbd>Alt+↑</kbd> / <kbd>Backspace</kbd> 返回上一级</span>
-              <span><kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> 后退 / 前进</span>
-              <span><kbd>Ctrl/⌘+F</kbd> 聚焦搜索</span>
-              <span><kbd>F2</kbd> 重命名选中项</span>
-              <span><kbd>Enter</kbd> 打开 / 下载</span>
-              <span><kbd>Ctrl/⌘+A</kbd> 全选 · <kbd>Del</kbd> 删除</span>
-            </div>
-          </div>
-        </div>
-      </div>
+
     </section>
 
     <!-- ======================= 视图：对话（Beta 测试功能） ======================= -->
@@ -772,11 +772,20 @@
           <span class="beta-badge">GitHub / QQ 邮箱 / QQ 群</span>
         </h2>
         <div class="section-actions">
-          <span class="muted">本应用不内置服务器提交通道，反馈仅限以下官方渠道</span>
+          <span class="muted">以下渠道均由 BOMODCN 二次开发维护（与原作者无关），本应用不内置服务器提交通道</span>
         </div>
       </div>
 
-      <div class="setcard">
+      <div class="setcard setcard-bodmod">
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname setname-badge">
+              <span>反馈与交流渠道</span>
+              <span class="bodmod-badge">BOMODCN</span>
+            </div>
+            <div class="sethint">GitHub Issues、QQ 邮箱与下方 QQ 群均为 BOMODCN 二次开发维护的渠道；原作者不提供本版本的反馈与技术支持。</div>
+          </div>
+        </div>
         <div class="setrow">
           <div class="setlabel">
             <div class="setname">GitHub Issues</div>
@@ -820,6 +829,42 @@
           </div>
           <div class="setcontrol">
             <button type="button" class="btn btn-sm" id="fb-copy-special-qq">复制特供群号</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setcard">
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname setname-badge">
+              <span>原作者交流群</span>
+              <span class="qq-group-pill">1054152586</span>
+            </div>
+            <div class="sethint">原作者 xiaodianshiuwu 的交流群，与本版本的反馈渠道无关；本版本问题请优先使用上方 BOMODCN 渠道。</div>
+          </div>
+          <div class="setcontrol">
+            <button type="button" class="btn btn-sm" id="fb-copy-qq-original">复制群号</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setcard">
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">版本与运行环境</div>
+            <div class="sethint" id="app-version-text">夸克网盘极简版 · Tauri 2 + Rust</div>
+            <div class="sethint" id="set-env">—</div>
+          </div>
+          <div class="setcontrol">
+            <button type="button" class="btn btn-sm" id="btn-open-tutorial">查看使用教程</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-env-check">重新检测桥接层</button>
+          </div>
+        </div>
+        <div class="setrow">
+          <div class="setlabel">
+            <div class="setname">关于本项目</div>
+            <div class="sethint">本版本（含界面调整、下载引擎、设置项与上述反馈渠道）由 BOMODCN 二次开发与维护；原作者：xiaodianshiuwu（github.com/xiaodianshiuwu/quark-drive-lite）。</div>
+            <div class="sethint">下载引擎在「设置」页最上方切换，反馈时请注明使用的引擎；上传仍依赖原作者专有引擎，公开构建暂不可用。</div>
           </div>
         </div>
       </div>

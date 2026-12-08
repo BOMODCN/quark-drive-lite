@@ -910,14 +910,11 @@ fn main() {
         .setup(move |app| {
             let install_menu = || -> tauri::Result<()> {
                 #[cfg(target_os = "macos")]
-                let file_label = desktop_locale::macos_text("MenuCommands", "File", native_text("file"));
-                #[cfg(not(target_os = "macos"))]
-                let file_label = native_text("file");
-                let file_menu = tauri::menu::SubmenuBuilder::new(app, file_label)
-                    .quit_with_text(native_text("quit"))
-                    .build()?;
-                #[cfg(target_os = "macos")]
-                let app_menu = {
+                {
+                    let file_label = desktop_locale::macos_text("MenuCommands", "File", native_text("file"));
+                    let file_menu = tauri::menu::SubmenuBuilder::new(app, file_label)
+                        .quit_with_text(native_text("quit"))
+                        .build()?;
                     let menu_text = |key, fallback| desktop_locale::macos_text("MenuCommands", key, native_text(fallback));
                     let edit_menu = tauri::menu::SubmenuBuilder::new(app, native_text("edit"))
                         .undo_with_text(native_text("undo"))
@@ -928,16 +925,18 @@ fn main() {
                         .paste_with_text(menu_text("Paste", "paste"))
                         .select_all_with_text(menu_text("Select All", "select_all"))
                         .build()?;
-                    tauri::menu::MenuBuilder::new(app)
+                    let app_menu = tauri::menu::MenuBuilder::new(app)
                         .item(&file_menu)
                         .item(&edit_menu)
-                        .build()?
-                };
+                        .build()?;
+                    app.set_menu(app_menu).map(|_| ())
+                }
+                // [BOMODCN] Windows / Linux 不安装原生菜单：原先唯一的「文件 → 退出客户端」
+                // 会多占顶部一行且与自绘界面割裂，窗口自带关闭按钮即可退出。
                 #[cfg(not(target_os = "macos"))]
-                let app_menu = tauri::menu::MenuBuilder::new(app)
-                    .item(&file_menu)
-                    .build()?;
-                app.set_menu(app_menu).map(|_| ())
+                {
+                    Ok(())
+                }
             };
             if install_menu().is_err() {
                 exit_startup_gracefully(app, false, native_text("desktop_init"));
